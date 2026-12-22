@@ -6,6 +6,31 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.4.1](https://github.com/wtfdelphia/lx-music-mobile/compare/v1.9.2.1...v1.9.4.1) - 2026-12-22
+
+本版本同步上游 v1.9.4，修复网易云歌单、酷狗搜索、歌词解析
+与音频卸载设置迁移问题。iOS 本地曲库与下载功能无变化。
+
+### 修复（同步上游 v1.9.3 / v1.9.4）
+
+- 修复 wy 歌单详情因 linuxapi 失效无法打开，改走 eapiRequest
+  并透传 cookie 请求头
+- 修复 kg 搜索折叠子项去重键误用父项字段导致子版本丢失
+- 修复歌词时间标签解析：lrc-file-parser 升至 2.5.0，Android
+  桌面歌词一位数毫秒补零修正，双端 100ms 歌词提前量恢复
+- 修复音频卸载手动开启后每次冷启动被重置为关闭；存量设置
+  迁移正常触发（设置版本升至 2.2）
+
+### 变更
+
+- 升级 track-player 播放依赖（Android）
+
+### 其他
+
+- iOS 包为未签名 IPA，需 AltStore / SideStore 重签安装；
+  从上游版本更新需先卸载（签名不同）
+- Android APK 签名与上游不同，从上游版本覆盖安装需先卸载
+
 ## [1.9.2.1](https://github.com/wtfdelphia/lx-music-mobile/compare/v1.9.1.2...v1.9.2.1) - 2026-11-23
 
 本版本新增 iOS 本地曲库，并同步上游 v1.9.2。Android 行为变化仅来自上游同步。

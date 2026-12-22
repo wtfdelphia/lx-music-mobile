@@ -1,7 +1,7 @@
 {
   "name": "lx-music-mobile",
-  "version": "1.9.2.1",
-  "versionCode": 81,
+  "version": "1.9.4.1",
+  "versionCode": 82,
   "private": true,
   "scripts": {
     "test": "vitest run",
