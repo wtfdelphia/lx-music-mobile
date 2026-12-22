@@ -249,6 +249,8 @@ CI 接管。
 
 ### 四、上游合并的固定冲突面
 
+> 注：本节为 2026-09-22 初次落地时的合并设想。2026-11 `v1.9.2.1`（PR #7）起实测 `git replace --graft` 易受本机 `commit-graph` 干扰，且向 `origin/master` 推送或强推存在覆盖 `4807b92` 误触发发版的风险；现行标准对齐流程已改为独立 worktree + `git cherry-pick -n` 两阶段方案，执行请以 [`docs/upstream-sync-workflow.md`](upstream-sync-workflow.md) 为准。
+
 上游发版提交只动 4 个文件（`d295604 发布 v1.8.4` 的 stat 已验证）：
 `package.json`、`package-lock.json`、`publish/version.json`、
 `CHANGELOG.md`。fork 发版也恰好改这 4 个，所以每次合并的冲突集合是

@@ -24,7 +24,7 @@ const lrcTools = {
     this.lrc = new Lyric({
       onPlay: this.onPlay.bind(this),
       onSetLyric: this.onSetLyric.bind(this),
-      offset: 100, // offset time(ms), default is 150 ms
+      globalOffset: 100, // global offset time(ms), default is 0 ms
     })
   },
   onPlay(line: number, text: string) {
