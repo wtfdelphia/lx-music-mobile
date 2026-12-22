@@ -44,9 +44,13 @@
 4. **版本号取 `1.9.4.1`、`versionCode` 取 `82`，手工对齐 Xcode 双版本字段与发布日志版式**
    - 做法：`package.json` 的 `version` 设为 `1.9.4.1`；`versionCode` 当前 `origin/main` 为 `81`、上游 `v1.9.4` 亦为 `81`，按 `max(81, 81) + 1` 递增为 `82`。手工修改 `ios/LxMusicMobile.xcodeproj/project.pbxproj` 的 Debug 与 Release 两处配置：`MARKETING_VERSION = 1.9.4;`、`CURRENT_PROJECT_VERSION = 82;`。`publish/changeLog.md` 与 `CHANGELOG.md` 沿用 `68ae612`（`v1.9.2.1`）版式，保留未签名 IPA 重签说明与 Android 签名差异提示。
 
+5. **修补上游 `a9e769f` 升级 `lrc-file-parser@2.5.0` 遗留的构造参数漏改**
+   - 做法：上游 `lrc-file-parser@2.5.0`（提交 `5b9ae3c`）将构造参数 `offset` 重命名为 `globalOffset`（默认值改为 `0`，内部 `this.offset` 改存歌词 `[offset:...]` 标签），但上游 `lx-music-mobile` 在 `a9e769f` 升级依赖时未同步修改 `src/plugins/lyric.ts:27` 的 `offset: 100`，因上游无 `tsc --noEmit` 门禁而带病发版，导致本仓 `tsc` 新增 1 处 `TS2353` 报错且运行时 100ms 歌词提前量静默失效。经用户确认采用选项 A，在同步分支单独提交修复，将 `src/plugins/lyric.ts:27` 的 `offset: 100` 改为 `globalOffset: 100`。
+   - 备选方案：原样保留 `offset: 100` 并将 `tsc` 登记红项基线升为 22（选项 B）。放弃原因：保留死参数会使双端丢失原有 100ms 歌词提前量设计意图，且劣化类型检查基线。
+
 ## Verification Strategy
 
-- **本地必跑六项（同步 PR 前与发版提交前）**：`npm ci`、`npm test`、`npm run lint`（退出码 0）、`cd rust/lxcore && cargo test --locked`（宿主黄金基准与零新增编译告警校验）、`npx tsc --noEmit`（错误总数不高于基线 21 errors，零新增）、`openspec validate --all --strict`。
+- **本地必跑六项（同步 PR 前与发版提交前）**：`npm ci`（npm 12+ 需传 `--allow-git=root`）、`npm test`、`npm run lint`（退出码 0）、`cd rust/lxcore && cargo test --locked`（宿主黄金基准与零新增编译告警校验）、`npx tsc --noEmit`（错误总数等于基线 21 errors，零新增）、`openspec validate --all --strict`。
 - **CI 门禁**：同步 PR 必须通过 `ios-verify.yml` 全部 5 个 job（`js-verify`、`rust-ios-target`、`ios-build`、`ios-simulator-smoke` 35 项自测、`android-regression` release 打包与 preload 入包校验）。
 - **Android 原生改动验证边界**：本次触及 `android/.../lyric/LyricPlayer.java`（`initLines()` 内部时间字符串补零，+4/-1 行）与 `react-native-track-player` fork commit（`MusicManager.java` 音频卸载禁用参数），两处均不涉及 `@ReactMethod` 桥接签名变更，iOS 原生层零改动。Java 编译与打包由 `ios-verify.yml` 的 `android-regression`（`assembleRelease`）覆盖；由于 CI 无 Android 模拟器运行时测试，若本地未在 Android 真机实测桌面歌词与 ExoPlayer 音频卸载开关，须在 PR 描述及 `evidence/verification-before-completion.md` 中如实登记为剩余风险，不得无依据勾选实机已验证。
 

@@ -6,7 +6,7 @@
 
 - 同步上游 `v1.9.2..v1.9.4` 的实质代码与依赖变更，跳过纯版本号与发布日志部分（`223a2ee`、`c327852`、`94a9dd3` 的版本元数据、`c7ea485`），全程使用 `git cherry-pick -n` 并在同步 PR 分支内剔除上游对 `publish/changeLog.md` 的改动（保持 `publish/` 零差异）：
   - `e9ae914` 与 `d0e74cf`：`src/config/migrateSetting.ts` 拆分为 `migrateOldSetting` 与 `migrateSetting`，在 `src/config/setting.ts` 中对存量配置调用 `migrateSetting`；`src/config/defaultSetting.ts` 的 `version` 从 `'2.1'` 升至 `'2.2'`，使音频卸载默认关闭迁移仅执行一次，修复手动开启后重启又被置回关闭的问题。
-  - `a9e769f`：升级双端共用的 `lrc-file-parser`（`^2.4.2` → `^2.5.0`，连同上游精确 4 行 `package-lock.json` 变更），并修复 `android/app/src/main/java/cn/toside/music/mobile/lyric/LyricPlayer.java` 非毫秒一位数时间标签补零错误。
+  - `a9e769f`：升级双端共用的 `lrc-file-parser`（`^2.4.2` → `^2.5.0`，连同上游精确 4 行 `package-lock.json` 变更），并修复 `android/app/src/main/java/cn/toside/music/mobile/lyric/LyricPlayer.java` 非毫秒一位数时间标签补零错误；同时修补上游 `a9e769f` 遗漏的破坏性参数重命名调用处，将 `src/plugins/lyric.ts:27` 的 `offset: 100` 更新为 `globalOffset: 100`（消除新增 `TS2353` 类型错误并恢复双端 100ms 歌词提前量）。
   - `514be98`：修复 `src/utils/musicSdk/kg/musicSearch.js` 遍历 `item.Grp` 子项时误用外层 `item` 拼接去重键的问题。
   - `dfa893e` 与 `5e34976`：`src/utils/musicSdk/wy/songList.js` 弃用失效的 `linuxapi`，改走 `eapiRequest('/api/v3/playlist/detail', ..., this.cookie)`，并在 `src/utils/musicSdk/wy/utils/index.js` 为 `eapiRequest` 增加 `cookie` 请求头透传。
   - 提取上游 `94a9dd3`（`发布 v1.9.3`）混入的依赖更新：`react-native-track-player` fork commit 从 `d76fe8ff483548a022f29e8b3e8f33111e9c28b6` 升至 `755501dfcc82ca0b3ffc90f9a8a9fc3f4240a8c9`（直接提取上游 `package.json` 1 行与 `package-lock.json` 3 行精确变更，仅涉及 Android `MusicManager.java` 音频卸载禁用分支参数）。
@@ -34,7 +34,7 @@
 
 ## Impact
 
-- 代码：`src/config/defaultSetting.ts`、`src/config/migrateSetting.ts`、`src/config/setting.ts`、`src/utils/musicSdk/kg/musicSearch.js`、`src/utils/musicSdk/wy/songList.js`、`src/utils/musicSdk/wy/utils/index.js`、`android/app/src/main/java/cn/toside/music/mobile/lyric/LyricPlayer.java`。
+- 代码：`src/config/defaultSetting.ts`、`src/config/migrateSetting.ts`、`src/config/setting.ts`、`src/plugins/lyric.ts`、`src/utils/musicSdk/kg/musicSearch.js`、`src/utils/musicSdk/wy/songList.js`、`src/utils/musicSdk/wy/utils/index.js`、`android/app/src/main/java/cn/toside/music/mobile/lyric/LyricPlayer.java`。
 - 依赖与发布元数据：`package.json`、`package-lock.json`（`lrc-file-parser` `^2.4.2 → ^2.5.0`；`react-native-track-player` `d76fe8f → 755501d`）、`ios/LxMusicMobile.xcodeproj/project.pbxproj`、`publish/version.json`、`publish/changeLog.md`、`CHANGELOG.md`。
 - 文档同步：`docs/upstream-sync-workflow.md`（新增入库）、`AGENTS.md`（分支模型合并口径校准）、`docs/update-channel-analysis.md`（第四节过期批注）。
 - iOS 与 Android 双端：同步获得 `wy` 歌单加载、`kg` 搜索子项去重、`lrc-file-parser` 歌词时间标签解析及设置迁移修复；iOS 原生代码与桥接层无改动。

@@ -14,11 +14,12 @@
 - [x] 2.6 从上游 `94a9dd3`（`发布 v1.9.3`）提取 `package.json`（1 行）与 `package-lock.json`（3 行 `resolved` / `integrity`）的 `react-native-track-player#755501dfcc82ca0b3ffc90f9a8a9fc3f4240a8c9` 精确变更（不跑全量 `npm install`），确认 `author.name`（`wtfdelphia`）、`repository.url` 与 `version`（仍保持 `1.9.2.1`）未变，按 `caveman-commit` 提交 `chore(deps)`（注明 `同步上游 94a9dd3`）
 - [x] 2.7 同步长期事实源：更新工作树内 `AGENTS.md` 第 24 行（分支模型段）上游合并口径指向 `docs/upstream-sync-workflow.md`，在 `docs/update-channel-analysis.md` 第四节顶部补充方案已被 `docs/upstream-sync-workflow.md` 替代的批注，连同 `docs/upstream-sync-workflow.md` 过 `humanizer-zh` 后按 `caveman-commit` 提交 `docs`
 - [x] 2.8 提交 `docs(openspec): 建 sync-upstream-v194 变更工件`（含 `evidence/bridge-plan.md`），运行 `git diff origin/main -- publish/` 确认为空输出，且 `package.json` 版本号仍为 `1.9.2.1`
+- [x] 2.9 修补上游 `a9e769f` 升级 `lrc-file-parser@2.5.0` 遗留的参数漏改：先更新 `proposal.md` / `design.md` / `tasks.md` / `bridge-plan.md` 登记偏差，再将 `src/plugins/lyric.ts:27` 的 `offset: 100` 改为 `globalOffset: 100` 并按 `caveman-commit` 独立提交，确保 `npx tsc --noEmit` 恢复 21 errors 基线
 
 ## 3. 本地门禁、合规证据与同步 PR 合入
 
-- [ ] 3.1 在工作树实跑 `npm ci`、`npm test`、`npm run lint`、`cd rust/lxcore && cargo test --locked`、`openspec validate --all --strict` 确认退出码均为 0，并运行 `npx tsc --noEmit` 确认错误总数不高于基线（21 errors，零新增）
-- [ ] 3.2 按 `spec-compliance-check` 与 `verification-before-completion` 生成 `evidence/spec-compliance-report.md` 与阶段一 `evidence/verification-before-completion.md`（如实登记 Android 真机未测路径剩余风险与文档同步结论），勾选 `1.1` ~ `3.2` 后提交入 `codex/sync-upstream-v194`
+- [x] 3.1 在工作树实跑 `npm ci`、`npm test`、`npm run lint`、`cd rust/lxcore && cargo test --locked`、`openspec validate --all --strict` 确认退出码均为 0，并运行 `npx tsc --noEmit` 确认错误总数不高于基线（21 errors，零新增）
+- [x] 3.2 按 `spec-compliance-check` 与 `verification-before-completion` 生成 `evidence/spec-compliance-report.md` 与阶段一 `evidence/verification-before-completion.md`（如实登记 Android 真机未测路径剩余风险与文档同步结论），勾选 `1.1` ~ `3.2` 后提交入 `codex/sync-upstream-v194`
 - [ ] 3.3 经用户确认推送 `codex/sync-upstream-v194` 并创建指向 `main` 的 PR（按 `.github/pull_request_template.md` 填写实质提交对照表、本地实测数据、原生验证边界及净室条款不适用声明）；待 PR 上 `ios-verify.yml` 5 个 job 全绿后，Squash Merge 进 `main`（标题 `chore: 同步上游 v1.9.4 实质提交`），确认 `release.yml` 因 `v1.9.2.1` tag 已存在而跳过
 
 ## 4. 发布 v1.9.4.1 与归档收口（同步 PR 合入且验证通过后）

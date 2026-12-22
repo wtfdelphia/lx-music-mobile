@@ -38,7 +38,7 @@
 - **正确做法**：每次发版手工同步 `project.pbxproj` 中 Debug 与 Release 两处的 `MARKETING_VERSION`（取三段上游基线号，如 `1.9.4`，供 iOS `CFBundleShortVersionString` 使用）与 `CURRENT_PROJECT_VERSION`（对齐整数 `versionCode`，如 `82`，供 `CFBundleVersion` 使用）。JS 内部的 `process.versions.app` 直接读取 `package.json` 的四段 `version`（如 `1.9.4.1`），两者独立，不会触发循环更新弹窗。
 
 ### 6. `main` 无 CI lint 与 `tsc` 门禁，且 fork 锁定依赖须查上游源码 diff
-- `build-test.yml`（`npm run lint`）仅在 `PR → dev` 触发，`main` 与指向 `main` 的 PR 均不自动跑 eslint；`tsc --noEmit` 因存量红项未进 CI。每次同步与发版前必须在本地实跑 `npm run lint` 与 `npx tsc --noEmit`（核对错误总数不高于 `AGENTS.md` 登记基线）。
+- `build-test.yml`（`npm run lint`）仅在 `PR → dev` 触发，`main` 与指向 `main` 的 PR 均不自动跑 eslint；`tsc --noEmit` 因存量红项未进 CI（上游同样无 `tsc` 门禁，曾发生 `a9e769f` 升级 `lrc-file-parser@2.5.0` 后漏改 `src/plugins/lyric.ts` 已重命名构造参数 `offset → globalOffset` 的带病发版）。每次同步与发版前必须在本地实跑 `npm run lint` 与 `npx tsc --noEmit`（核对错误总数不高于 `AGENTS.md` 登记基线）。
 - `react-native-track-player`、`react-native-file-system`、`react-native-local-media-metadata`、`react-native-background-timer` 四个依赖锁定在 `lyswhut` 的 fork commit。上游切换 commit hash 时，必须去对应 fork 仓库比对两个 commit 的真实源码 diff，确认改动是纯 Android 还是同时波及 iOS / JS 桥接。
 
 ## 三、标准六步对齐流程（SOP）
@@ -86,7 +86,7 @@
 
 1. 在工作树内实跑六项本地验证：
    ```bash
-   npm ci
+   npm ci                    # 本机若为 npm 12+（默认 allow-git=none），传 npm ci --allow-git=root
    npm test
    npm run lint
    (cd rust/lxcore && cargo test --locked)

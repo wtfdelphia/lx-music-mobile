@@ -32,7 +32,7 @@
 ## 4. `rg` 与源码补盲证据
 
 - `rg -n "migrateSetting|isEnableAudioOffload" src/ test/`：确认 `test/` 下无 `migrateSetting` 直接单测耦合；`isEnableAudioOffload` 在 `defaultSetting.ts:30` 已为 `false`，`src/plugins/player/index.ts:35` 透传给 `TrackPlayer.setupPlayer({ audioOffload })`。
-- `rg -n "lrc-file-parser|react-native-track-player" package.json src/`：`lrc-file-parser` 被 `src/plugins/lyric.ts:2` 与 `src/screens/PlayDetail/components/PlayLine.tsx:5` 引用（双端共用）；`react-native-track-player` JS 调用签名无变化。
+- `rg -n "lrc-file-parser|react-native-track-player" package.json src/`：`lrc-file-parser` 被 `src/plugins/lyric.ts:2` 与 `src/screens/PlayDetail/components/PlayLine.tsx:5` 引用（双端共用）。实跑 `tsc --noEmit` 发现 `lrc-file-parser@2.5.0`（上游提交 `5b9ae3c`）将构造参数 `offset` 重命名为 `globalOffset`，上游 `a9e769f` 漏改 `src/plugins/lyric.ts:27`；经用户确认采用选项 A 同步修正为 `globalOffset: 100`。`react-native-track-player` JS 调用签名无变化。
 - `rg -n "npm run lint|npm test|tsc|cargo" .github/workflows/`：确认 `npm run lint` 仅在 `build-test.yml`（`PR → dev`）出现，`tsc` 无 CI 覆盖，必须在工作树本地实跑。
 - 源码精读 `src/core/music/utils.ts:444,480`：确认上游 `1847bd0`（移除两处 `.getLyric(...) as any`）在 `origin/main` 已存在，无需重复合入。
 
