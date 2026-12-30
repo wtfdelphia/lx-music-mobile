@@ -4,6 +4,7 @@ import { createStyle } from '@/utils/tools'
 import { memo } from 'react'
 import { View } from 'react-native'
 import { useSettingValue } from '@/store/setting/hook'
+import { selectorTipKey } from '@/utils/fileSelectorPolicy'
 
 
 import CheckBoxItem from '../../components/CheckBoxItem'
@@ -20,7 +21,7 @@ export default memo(() => {
       <CheckBoxItem
       check={val}
       label={t('setting_basic_use_system_file_selector')}
-      helpDesc={t('setting_basic_use_system_file_selector_tip')}
+      helpDesc={t(selectorTipKey)}
       onChange={update} />
     </View>
   )
