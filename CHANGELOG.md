@@ -6,6 +6,21 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.4.2](https://github.com/wtfdelphia/lx-music-mobile/compare/v1.9.4.1...v1.9.4.2) - 2026-12-30
+
+本版本修复 iOS 系统文件选择器失败一次即被永久降级的问题。Android 行为无变化。
+
+### 修复（仅 iOS）
+
+- 系统文件选择器失败时仅本次降级打开内置浏览器，不再永久关闭系统选择器；下次导入仍先尝试系统选择器
+- 失败弹窗带错误码，并给出设置恢复指引与 LiveContainer「修复文件导入」引导
+- 已被永久降级的存量用户升级后首次启动自动恢复系统文件选择器（仅重置一次；此前手动关闭的用户也会被重置一次，可在设置中重新关闭）
+
+### 其他
+
+- iOS 包为未签名 IPA，需 AltStore / SideStore 重签安装；从上游版本更新需先卸载（签名不同）
+- Android APK 签名与上游不同，从上游版本覆盖安装需先卸载
+
 ## [1.9.4.1](https://github.com/wtfdelphia/lx-music-mobile/compare/v1.9.2.1...v1.9.4.1) - 2026-12-22
 
 本版本同步上游 v1.9.4，修复网易云歌单、酷狗搜索、歌词解析

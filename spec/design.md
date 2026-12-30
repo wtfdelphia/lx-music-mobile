@@ -64,6 +64,8 @@
 | `src/core/download/engine.ios.ts` | iOS 下载引擎绑定（NSURLSession 后台会话），Android 走既有 Java 实现 |
 | `src/core/library/native.ios.ts` | iOS 本地曲库原生桥接（`LxLibraryModule`）；Android 下 `native.ts` 调用即 reject |
 | `src/utils/music.ios.ts` | iOS 播放地址解析含定位符 `lxlib://` 分支与旧绝对路径 rebase |
+| `src/utils/fileSelectorPolicy.ios.ts` | iOS 文件选择器失败仅本次降级策略（Android 基名文件保持永久落盘） |
+| `src/core/init/resetFileSelector.ios.ts` | iOS 存量被动降级一次性自愈重置（Android 空实现） |
 
 业务代码不散落 `Platform.OS` 分支。**注意**：Metro 原生支持该解析，但 TypeScript 需要 `moduleSuffixes` 才能同样解析——当前 `tsconfig.json` **未配置**，这是 `tsc --noEmit` 部分报错的来源之一（详情与实验结论见 `AGENTS.md` 验证矩阵）。
 

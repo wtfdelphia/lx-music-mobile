@@ -22,7 +22,7 @@ eslint 配置链：`.eslintrc.cjs` → `@react-native/eslint-config` + `eslint-c
 
 | 工具 | 实测版本 | 取值命令 | 用途 | 安装 |
 |---|---|---|---|---|
-| OpenSpec | 1.8.0 | `openspec --version` | 规格驱动工件管理，`openspec/` 目录的读写与校验 | 见下 |
+| OpenSpec | 1.10.0 | `openspec --version` | 规格驱动工件管理，`openspec/` 目录的读写与校验 | 见下 |
 | CodeGraph | 1.5.0 | `codegraph --version` | 本地代码图谱，调用链与影响面查询 | 见下 |
 | Rust toolchain | stable（本机 rustc 1.97.1） | `rustc --version` | iOS 加密核心编译；CI 用 `dtolnay/rust-toolchain@stable` | `rustup` |
 
