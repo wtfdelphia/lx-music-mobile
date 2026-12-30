@@ -38,7 +38,7 @@
 - [x] 4.4 辅助自查（非门禁）：`npx tsc --noEmit` 输出按 0.5 同法归一化后与基线清单逐条 diff（非只比总数 80，AGENTS.md:135 登记 21 已漂移、不得以 21 为基线），无新增错误（改动文件既有错误逐条对上基线），有新增即停下核查；退出码非 0 为预期；三语同步以 1.6 vitest 用例为门禁兜底
 - [x] 4.5 范围核查：以 `git diff origin/main...HEAD` 加未提交 diff 为据——不含 Android 行为/文案/日志变更（现有双端文案键原样、ChoosePath Android 日志行原样、lang JSON 只新增键）、新增行无 `Platform.OS`、`defaultSetting.ts`/`migrateSetting.ts`/原生代码未改；平台文件对导出名集合比对一致（策略五项、重置一项，用 grep 提取两文件 `export` 名排序后 diff，tsc 不校验此项）
 - [x] 4.6 Metro 双端打包（AGENTS.md:138；命令同 `ios-verify.yml` js-verify job，本地加 sourcemap，输出全落 /tmp 不污染工作区；先 `npx react-native bundle --help` 确认 `--sourcemap-output` 标志存在于本仓 CLI 版本）：`npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output /tmp/index.ios.bundle --assets-dest /tmp/lxm-assets-ios --sourcemap-output /tmp/index.ios.bundle.map`，Android 同式换 `--platform android` 与对应输出名；判定：两端均成功，iOS sourcemap `sources` 含 `fileSelectorPolicy.ios.ts`/`resetFileSelector.ios.ts`，Android 含两个基名文件且不含两个 `.ios.ts`（grep map 文件核对，结果记入报告）
-- [ ] 4.7 提交并开 PR 取真机包（顺序不可倒置：真机包来自 PR 的 CI，`ios-verify.yml` push 只触发 main/dev-ios/master，功能分支 push 不触发、PR 才触发）：分支 `fix/issue9-file-selector-fallback`（base 为 `origin/main` 的 c66a71c），提交信息与 PR 标题正文先过 `caveman-commit`（AGENTS.md:93/170-191），proposal/design 先过 `humanizer-zh`（时点见 6.5），PR base 必须为 `main`，禁止直推 main；push/PR 仅在 fei 明确要求时执行（AGENTS.md:192）。PR 的 ios-build job 产出未签名 IPA artifact（`LxMusicMobile-unsigned-ipa`，保留 30 天），下载后记录对应 commit 号，真机验证只认这个包（或 7567 本地同 commit 构建，须注明来源）；CI 的 js-verify/ios-build/simulator-smoke/android-regression 结果记入 PR，红项先修再进第 5 节
+- [x] 4.7 提交并开 PR 取真机包（PR #10，base main；CI 结果记入 PR 正文）（顺序不可倒置：真机包来自 PR 的 CI，`ios-verify.yml` push 只触发 main/dev-ios/master，功能分支 push 不触发、PR 才触发）：分支 `fix/issue9-file-selector-fallback`（base 为 `origin/main` 的 c66a71c），提交信息与 PR 标题正文先过 `caveman-commit`（AGENTS.md:93/170-191），proposal/design 先过 `humanizer-zh`（时点见 6.5），PR base 必须为 `main`，禁止直推 main；push/PR 仅在 fei 明确要求时执行（AGENTS.md:192）。PR 的 ios-build job 产出未签名 IPA artifact（`LxMusicMobile-unsigned-ipa`，保留 30 天），下载后记录对应 commit 号，真机验证只认这个包（或 7567 本地同 commit 构建，须注明来源）；CI 的 js-verify/ios-build/simulator-smoke/android-regression 结果记入 PR，红项先修再进第 5 节
 
 ## 5. 真机验证
 
@@ -51,7 +51,7 @@
 
 ## 6. 收尾
 
-- [ ] 6.1 issue #9 补更正评论（开关已存在、缺陷本体不变，并链 PR；fei 已裁决同意）；发版且真机验收后是否关闭 issue 由 fei 决定，不自动关
+- [x] 6.1 issue #9 补更正评论（已发，链 PR #10）（开关已存在、缺陷本体不变，并链 PR；fei 已裁决同意）；发版且真机验收后是否关闭 issue 由 fei 决定，不自动关
 - [ ] 6.2 发版（单独小版本先行，fei 2026-12-30 裁决同意；本 PR 不发版，合并与真机验收后另行执行）：版本号按 fork 递增后缀定版，同步改 `package.json` 的 version 与 versionCode、`ios/LxMusicMobile.xcodeproj/project.pbxproj` 的 MARKETING_VERSION/CURRENT_PROJECT_VERSION、`CHANGELOG.md`、`publish/version.json` 与 `publish/changeLog.md`；发版说明注明存量重置行为与手动关用户会被重置一次；合并进 main 后 `release.yml` 以 package.json 版本 tag 不存在为触发条件自动构建发版，合并前确认新版本号 tag 未被占用。AltGallery 源的版本同步不在本仓内，按既有流程另行确认，不在本 change 内默认完成
 - [ ] 6.3 归档本 change 并同步 `openspec/specs/ios-file-access/spec.md`：时点为合并发版、真机验收后，单独提交/PR（先例 c66a71c 归档在发版后；归档提交同样需 fei 明确要求）；归档前先完成 6.5 的 `spec-compliance-check` 与 `openspec-verify-change` 报告，并确认 0.1 裁决已回写、delta 无未实施 Requirement、无过程状态标题进入长期 spec；用 `openspec-archive-change` 流程归档到 `openspec/changes/archive/<日期>-fix-file-selector-permanent-fallback/`，归档后重跑 4.3 两条 validate
 - [ ] 6.4 文档同步（AGENTS.md:208-218）：`AGENTS.md:38` 平台扩展清单与 `spec/design.md` 平台差异表新增两个 `.ios.ts`（必须更新，非判断项）；`AGENTS.md:133` 测试文件/用例数按实测更新（新增 keys 用例后文件数与用例数都会变）；`AGENTS.md:135` 与 `docs/tooling-sources.md` 的 tsc 错误数按 0.5/4.4 实测更新或在报告中说明另行处理；docs 登记的 openspec 版本（1.8.0，与 2026-12-30 实测 1.10.0 漂移）按实施时实测更新或在报告中说明另行处理；README/`spec/structure.md` 是否需更新在报告中说明结论
