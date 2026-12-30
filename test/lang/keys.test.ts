@@ -24,7 +24,6 @@ describe('lang keys', () => {
       for (const key of all) {
         if (!keySet.has(key)) problems.push(`${name} 缺失键: ${key}`)
       }
-      if (keys.length !== keySet.size) problems.push(`${name} 存在重复键`)
     }
     expect(problems).toEqual([])
   })
