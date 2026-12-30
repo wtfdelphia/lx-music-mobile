@@ -12,6 +12,7 @@ import { useUnmounted } from '@/utils/hooks'
 import settingState from '@/store/setting/state'
 import { log } from '@/utils/log'
 import { updateSetting } from '@/core/common'
+import { callbackErrorAsFallback, fallbackTipKey, persistFallbackOnFailure, showErrorCodeInFallbackDialog } from '@/utils/fileSelectorPolicy'
 
 export interface ReadOptions {
   title: string
@@ -62,10 +63,7 @@ export default forwardRef<ChoosePathType, ChoosePathProps>(({
         //   })
         // }
       } else {
-        void selectFile({
-          extTypes: options.filter,
-          toPath: TEMP_FILE_PATH,
-        }).then((file) => {
+        const onOk = (file: Awaited<ReturnType<typeof selectFile>>) => {
           // console.log(file)
           if (!file || isUnmounted.current) return
           if (options.filter && !options.filter.some(ext => file.data.toLowerCase().endsWith('.' + ext))) {
@@ -74,21 +72,41 @@ export default forwardRef<ChoosePathType, ChoosePathProps>(({
             return
           }
           onConfirm(file.data)
-        }).catch(err => {
+        }
+        const onErr = (err: any) => {
           if (isUnmounted.current) return
-          log.warn('open document failed: ' + err.message)
+          // Android（showErrorCodeInFallbackDialog=false）保持现行日志一行、
+          // 弹窗原文案不带码、不访问 err.code（AGENTS.md:160 零变更）；
+          // iOS 日志与弹窗带错误码（无码退 message，安全访问防二次抛错遮蔽弹窗）
+          const detail = showErrorCodeInFallbackDialog ? (err?.code ?? err?.message ?? String(err)) : null
+          if (detail == null) log.warn('open document failed: ' + err.message)
+          else log.warn(`open document failed: ${detail} ${err?.message ?? ''}`)
           void confirmDialog({
-            message: t('storage_file_no_select_file_failed_tip'),
+            message: detail == null ? t(fallbackTipKey) : `${t(fallbackTipKey)}\n\n(${detail})`,
             bgClose: false,
           }).then((confirm) => {
             if (!confirm) {
               toast(t('disagree_tip'), 'long')
               return
             }
-            updateSetting({ 'common.useSystemFileSelector': false })
+            // iOS 仅本次降级不落盘；Android 保持确认后永久落盘（顺序不变）
+            if (persistFallbackOnFailure) updateSetting({ 'common.useSystemFileSelector': false })
             void handleOpenExternalStorage(options)
           })
+        }
+        const picker = selectFile({
+          extTypes: options.filter,
+          toPath: TEMP_FILE_PATH,
         })
+        if (callbackErrorAsFallback) {
+          // Android 原链：onOk 同步抛错仍进 onErr、无链尾 catch，语义不变
+          void picker.then(onOk).catch(onErr)
+        } else {
+          // iOS：onErr 只接 selectFile 自身 reject，onOk 同步抛错只记日志不误报
+          void picker.then(onOk, onErr).catch((err: any) => {
+            log.error('file selector callback failed: ' + (err?.message ?? String(err)))
+          })
+        }
       }
     },
   }))

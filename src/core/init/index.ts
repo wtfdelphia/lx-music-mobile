@@ -15,6 +15,7 @@ import commonActions from '@/store/common/action'
 import settingState from '@/store/setting/state'
 import { checkUpdate } from '@/core/version'
 import { bootLog } from '@/utils/bootLog'
+import { resetFileSelectorOnce } from '@/core/init/resetFileSelector'
 import { cheatTip } from '@/utils/tools'
 
 let isFirstPush = true
@@ -40,6 +41,7 @@ export default async() => {
   bootLog('Font size changed.')
   const setting = await initSetting()
   bootLog('Setting inited.')
+  await resetFileSelectorOnce()
   // console.log(setting)
 
   await initTheme(setting)

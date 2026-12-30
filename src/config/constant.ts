@@ -41,6 +41,7 @@ export enum NAV_SHEAR_NATIVE_IDS {
 
 export const storageDataPrefix = {
   setting: '@setting_v1',
+  useSystemFileSelectorResetV1: '@use_system_file_selector_reset_v1',
   userList: '@user_list',
   viewPrevState: '@view_prev_state',
 
